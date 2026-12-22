@@ -2,6 +2,11 @@
 
 All notable changes to Inkdav. Versions follow [semver](https://semver.org); see [README.md](README.md#releases) for how they are picked.
 
+## [0.2.2] - 2026-12-22
+
+### Security
+- Updated Brotli to 1.2.1 to fix the remaining decoder finding in the runtime image.
+
 ## [0.2.1] - 2026-12-22
 
 ### Security
