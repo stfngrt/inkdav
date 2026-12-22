@@ -2,6 +2,12 @@
 
 All notable changes to Inkdav. Versions follow [semver](https://semver.org); see [README.md](README.md#releases) for how they are picked.
 
+## [0.2.1] - 2026-12-22
+
+### Security
+- Updated Pillow to 13.0.0 and certifi to 2026.11.20. Updated requests, Flask, urllib3, idna, Werkzeug, lxml and WeasyPrint to address additional scanner findings.
+- The runtime uses a locked virtual environment and leaves out pip and uv.
+
 ## [0.2.0] - 2026-10-31
 
 ### Added

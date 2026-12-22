@@ -3,6 +3,7 @@ FROM python:3.12-slim AS base
 # WeasyPrint needs Pango/Cairo for layout and font rendering
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libfreetype6 \
+    libharfbuzz-subset0 \
     fonts-dejavu-core \
     fontconfig \
     libpango-1.0-0 \
@@ -13,15 +14,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && fc-cache -fv \
     && rm -rf /var/lib/apt/lists/*
 
+RUN python -m pip uninstall -y pip
 WORKDIR /app
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+FROM ghcr.io/astral-sh/uv:latest AS uv
+
+FROM base AS dependencies
+ENV PATH="/app/.venv/bin:$PATH"
 COPY pyproject.toml uv.lock ./
 
 
-FROM base AS runtime
+FROM dependencies AS runtime
 
-RUN uv export --no-dev --frozen | pip install --no-cache-dir -r /dev/stdin
+RUN --mount=from=uv,source=/uv,target=/bin/uv uv sync --locked --no-dev --no-cache
 
 COPY *.py ./
 COPY templates/ ./templates/
@@ -33,9 +38,9 @@ EXPOSE 5000
 CMD ["python", "server.py"]
 
 
-FROM base AS test
+FROM dependencies AS test
 
-RUN uv export --frozen | pip install --no-cache-dir -r /dev/stdin
+RUN --mount=from=uv,source=/uv,target=/bin/uv uv sync --locked --no-cache
 
 COPY . .
 
